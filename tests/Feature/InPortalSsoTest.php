@@ -159,11 +159,11 @@ class InPortalSsoTest extends TestCase
         $staff = User::where('email', 'tri@instituthijauindonesia.or.id')->firstOrFail();
         $dti = User::where('email', 'dti@instituthijauindonesia.or.id')->firstOrFail();
 
-        $this->actingAs($staff)->get('/')->assertStatus(200)->assertDontSee('DTI Support &amp; IT Portal')->assertDontSee('Website Utama Institut Hijau Indonesia');
+        $this->actingAs($staff)->get('/')->assertStatus(200)->assertDontSee('DTI Support &amp; IT Portal')->assertDontSee('Login Web Utama Public IHI')->assertDontSee('Login Web Profil Program IHI');
         $this->actingAs($staff)->get('/sso/launch/dti')->assertStatus(403);
         $this->actingAs($staff)->get('/sso/launch/website-ihi')->assertStatus(403);
 
-        $this->actingAs($dti)->get('/')->assertStatus(200)->assertSee('DTI Support')->assertSee('Website Utama Institut Hijau Indonesia')->assertSee('Web Profil Institut Hijau Indonesia');
+        $this->actingAs($dti)->get('/')->assertStatus(200)->assertSee('DTI Support')->assertSee('Login Web Utama Public IHI')->assertSee('Login Web Profil Program IHI');
         $this->actingAs($dti)->get('/sso/launch/dti')->assertStatus(302);
     }
 
