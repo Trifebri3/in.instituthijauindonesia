@@ -16,6 +16,7 @@
         'forum' => 'logo/logogreenforum.PNG',
         'program' => 'logo/logoprogram.PNG',
         'meet' => 'logo/logomeet.PNG',
+        'kmo' => 'logo/logokmo.PNG',
     ];
     $totalApps = $applications->count();
 @endphp
