@@ -161,6 +161,9 @@ class PortalAuthController extends Controller
                 );
             }
 
+            $officialAdmins = ['dti@instituthijauindonesia.or.id', 'admin@instituthijauindonesia.or.id'];
+            $isOfficialAdmin = in_array($email, $officialAdmins, true);
+
             $user = User::where('google_id', $googleId)
                 ->orWhereRaw('LOWER(email) = ?', [$email])
                 ->first();
@@ -178,7 +181,9 @@ class PortalAuthController extends Controller
                     'is_provisioned' => $isVerifiedInternal
                         ? ($user->is_provisioned || $this->domainService->shouldAutoProvisionInternal())
                         : false,
-                    'role' => $isVerifiedInternal && $user->role === 'public_user' ? 'internal_staff' : $user->role,
+                    'role' => $isOfficialAdmin
+                        ? 'super_admin'
+                        : ($isVerifiedInternal && $user->role === 'public_user' ? 'internal_staff' : $user->role),
                     'email_verified_at' => $user->email_verified_at ?: now(),
                     'last_login_at' => now(),
                 ]);
@@ -194,7 +199,7 @@ class PortalAuthController extends Controller
                     'is_internal' => $isVerifiedInternal,
                     'is_provisioned' => $autoProvision,
                     'is_blocked' => false,
-                    'role' => $autoProvision ? 'internal_staff' : 'public_user',
+                    'role' => $isOfficialAdmin ? 'super_admin' : ($autoProvision ? 'internal_staff' : 'public_user'),
                     'preferred_mode' => $autoProvision ? 'internal' : 'public',
                     'email_verified_at' => now(),
                     'last_login_at' => now(),
