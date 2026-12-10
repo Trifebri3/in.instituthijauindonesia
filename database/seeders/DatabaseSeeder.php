@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
         User::updateOrCreate(
             ['email' => 'dti@instituthijauindonesia.or.id'],
             [
-                'name' => 'Direktorat Teknologi Informasi IHI',
+                'name' => 'Digital Technology & Innovation',
                 'password' => Hash::make('IHIDti2026!'),
                 'domain' => 'instituthijauindonesia.or.id',
                 'is_internal' => true,
@@ -230,7 +230,7 @@ class DatabaseSeeder extends Seeder
                 'category_id' => $catMap['technology'],
                 'name' => 'DTI Support & IT Portal',
                 'slug' => 'dti',
-                'tagline' => 'Direktorat Teknologi Informasi',
+                'tagline' => 'Digital Technology & Innovation',
                 'description' => 'Pusat layanan infrastruktur TI, panduan, dan CMS layanan digital DTI.',
                 'url' => 'https://dti.instituthijauindonesia.or.id',
                 'sso_callback_url' => 'https://dti.instituthijauindonesia.or.id/sso/callback',
