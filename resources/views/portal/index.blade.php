@@ -275,63 +275,55 @@
                 @endif
             </div>
 
-            <!-- Eco-Bento Application Cards -->
+            <!-- Eco-Bento Application Cards (Separated: Internal-Only vs Public/Shared) -->
+            @php
+                $internalOnlyApps = $applications->where('visibility', 'internal_only')->values();
+                $publicSharedApps = $applications->where('visibility', '!=', 'internal_only')->values();
+            @endphp
+
             @if($applications->isEmpty())
                 <div class="rounded-3xl bg-white border border-emerald-900/10 p-10 text-center text-sm text-slate-500">
                     Tidak ada aplikasi yang sesuai dengan pencarian atau kategori yang dipilih.
                 </div>
             @else
-                <div id="apps-directory" class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-                    @foreach($applications as $app)
-                        @php
-                            $iconKey = in_array($app->slug, $knownAppLogos, true)
-                                ? 'app-' . $app->slug
-                                : ($app->icon ?? 'squares-2x2');
-                        @endphp
-                        <div class="group relative overflow-hidden rounded-3xl bg-white border border-emerald-900/10 p-5 flex flex-col justify-between shadow-xs hover:shadow-lg hover:-translate-y-0.5 hover:border-emerald-400/70 transition duration-200">
-                            <!-- Organic Leaf-Curve Corner Accent -->
-                            <div class="pointer-events-none absolute -top-2 -right-2 w-24 h-24 rounded-bl-[3rem] bg-gradient-to-br from-emerald-100/70 to-teal-50/40 transition group-hover:scale-110"></div>
-
-                            <div class="relative flex items-start gap-4">
-                                <!-- Branded App Logo Frame -->
-                                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl {{ $app->slug === 'forum' ? 'bg-[#064332] ring-1 ring-emerald-900/20' : 'bg-white ring-1 ring-emerald-900/10' }} flex items-center justify-center shrink-0 shadow-xs p-2">
-                                    @if(isset($appImageLogos[$app->slug]))
-                                        <img src="{{ asset($appImageLogos[$app->slug]) }}" alt="{{ $app->name }}" class="w-full h-full object-contain">
-                                    @else
-                                        <x-portal-icon :name="$iconKey" class="w-10 h-10 sm:w-11 sm:h-11" />
-                                    @endif
+                <div class="space-y-8">
+                    @if($isInternalMode && $internalOnlyApps->isNotEmpty())
+                        <section class="space-y-3.5">
+                            <div class="flex items-center justify-between border-b border-emerald-900/10 pb-2.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-800"></span>
+                                    <h3 class="text-sm sm:text-base font-extrabold text-emerald-950">Aplikasi Khusus Internal</h3>
+                                    <span class="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-100 text-[10px] font-bold">{{ $internalOnlyApps->count() }}</span>
                                 </div>
+                                <span class="text-[11px] font-medium text-emerald-800">Khusus @instituthijauindonesia.or.id</span>
+                            </div>
+                            <div class="apps-directory-grid grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                                @foreach($internalOnlyApps as $app)
+                                    @include('portal.partials.app-card', ['app' => $app])
+                                @endforeach
+                            </div>
+                        </section>
+                    @endif
 
-                                <div class="min-w-0 flex-1">
-                                    <h3 class="font-extrabold text-sm sm:text-base text-slate-900 leading-snug group-hover:text-emerald-900 transition">
-                                        {{ $app->name }}
+                    @if($publicSharedApps->isNotEmpty())
+                        <section class="space-y-3.5">
+                            <div class="flex items-center justify-between border-b border-emerald-900/10 pb-2.5">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-teal-600"></span>
+                                    <h3 class="text-sm sm:text-base font-extrabold text-slate-900">
+                                        {{ $isInternalMode ? 'Aplikasi Publik & Terpadu' : 'Aplikasi & Layanan Publik' }}
                                     </h3>
-                                    <div class="flex items-center gap-1.5 mt-1.5 flex-wrap">
-                                        @if($app->category)
-                                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 text-[10px] font-semibold border border-emerald-200/70">
-                                                {{ $app->category->name }}
-                                            </span>
-                                        @endif
-                                        @if($app->sso_enabled)
-                                            <span class="px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 text-[10px] font-bold border border-teal-200/70">SSO</span>
-                                        @endif
-                                    </div>
-                                    @if($app->tagline)
-                                        <p class="text-xs text-slate-500 mt-2 leading-relaxed line-clamp-2">{{ $app->tagline }}</p>
-                                    @endif
+                                    <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 text-[10px] font-bold">{{ $publicSharedApps->count() }}</span>
                                 </div>
+                                <span class="text-[11px] font-medium text-slate-500">Akses Terbuka &amp; Terintegrasi</span>
                             </div>
-
-                            <div class="relative mt-5 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
-                                <span class="hidden sm:inline text-[11px] font-mono text-slate-400 truncate">{{ parse_url($app->url, PHP_URL_HOST) }}</span>
-                                <a href="{{ route('sso.launch', $app->slug) }}" target="{{ $app->open_in_new_tab ? '_blank' : '_self' }}"
-                                   class="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-[#053b2c] hover:bg-emerald-800 text-white text-xs font-bold transition shadow-xs">
-                                    <span>{{ ($app->sso_enabled && $user) ? 'Masuk via SSO' : 'Buka aplikasi' }}</span>
-                                    <span aria-hidden="true">&#8599;</span>
-                                </a>
+                            <div class="apps-directory-grid grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                                @foreach($publicSharedApps as $app)
+                                    @include('portal.partials.app-card', ['app' => $app])
+                                @endforeach
                             </div>
-                        </div>
-                    @endforeach
+                        </section>
+                    @endif
                 </div>
             @endif
         </main>
@@ -350,20 +342,26 @@
 
 <script>
 function setDirectoryView(mode) {
-    const grid = document.getElementById('apps-directory');
+    const grids = document.querySelectorAll('.apps-directory-grid');
     const btnGrid = document.getElementById('btn-grid-view');
     const btnList = document.getElementById('btn-list-view');
-    if (!grid || !btnGrid || !btnList) return;
+    if (!grids.length || !btnGrid || !btnList) return;
+
+    grids.forEach(grid => {
+        if (mode === 'list') {
+            grid.classList.remove('sm:grid-cols-2');
+            grid.classList.add('grid-cols-1');
+        } else {
+            grid.classList.add('sm:grid-cols-2');
+        }
+    });
 
     if (mode === 'list') {
-        grid.classList.remove('sm:grid-cols-2');
-        grid.classList.add('grid-cols-1');
         btnList.classList.add('bg-white', 'text-emerald-950', 'shadow-xs');
         btnList.classList.remove('text-emerald-100');
         btnGrid.classList.remove('bg-white', 'text-emerald-950', 'shadow-xs');
         btnGrid.classList.add('text-emerald-100');
     } else {
-        grid.classList.add('sm:grid-cols-2');
         btnGrid.classList.add('bg-white', 'text-emerald-950', 'shadow-xs');
         btnGrid.classList.remove('text-emerald-100');
         btnList.classList.remove('bg-white', 'text-emerald-950', 'shadow-xs');
