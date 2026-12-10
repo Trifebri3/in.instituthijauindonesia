@@ -27,6 +27,13 @@ class SsoProviderController extends Controller
         $user = Auth::user();
         $mode = $this->domainService->resolveActiveMode($user, $request->session()->get('portal_mode'));
 
+        if ($app->slug === 'dti' && (!$user || strtolower($user->email) !== 'dti@instituthijauindonesia.or.id')) {
+            if (!$user) {
+                return redirect()->route('login', ['intended' => $slug]);
+            }
+            abort(403, 'Akses DTI Portal hanya untuk akun dti@instituthijauindonesia.or.id.');
+        }
+
         if ($app->visibility === 'internal_only' && (!$user || !$user->canAccessInternalMode())) {
             if (!$user) {
                 return redirect()->route('login', ['intended' => $slug])

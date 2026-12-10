@@ -65,6 +65,11 @@ class PortalApplication extends Model
             return false;
         }
 
+        // DTI Portal hanya muncul & dapat diakses oleh akun dti@instituthijauindonesia.or.id
+        if ($this->slug === 'dti') {
+            return $user !== null && strtolower($user->email) === 'dti@instituthijauindonesia.or.id';
+        }
+
         if ($this->visibility === 'internal_only' && (!$user || !$user->canAccessInternalMode() || $mode !== 'internal')) {
             return false;
         }

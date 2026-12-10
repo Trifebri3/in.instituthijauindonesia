@@ -154,6 +154,18 @@ class InPortalSsoTest extends TestCase
             ->assertStatus(403);
     }
 
+    public function test_dti_app_only_visible_and_accessible_for_dti_account(): void
+    {
+        $staff = User::where('email', 'tri@instituthijauindonesia.or.id')->firstOrFail();
+        $dti = User::where('email', 'dti@instituthijauindonesia.or.id')->firstOrFail();
+
+        $this->actingAs($staff)->get('/')->assertStatus(200)->assertDontSee('DTI Support &amp; IT Portal');
+        $this->actingAs($staff)->get('/sso/launch/dti')->assertStatus(403);
+
+        $this->actingAs($dti)->get('/')->assertStatus(200)->assertSee('DTI Support');
+        $this->actingAs($dti)->get('/sso/launch/dti')->assertStatus(302);
+    }
+
     public function test_admin_portal_access_control(): void
     {
         $admin = User::where('email', 'admin@instituthijauindonesia.or.id')->firstOrFail();
