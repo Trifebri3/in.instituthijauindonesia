@@ -104,6 +104,7 @@ class SsoProviderController extends Controller
             'meet.instituhijauindonesia.or.id',
             'meet.instituthijauindonesia.or.id',
             'shortlink.instituthijauindonesia.or.id',
+            'ihi.my.id',
             'shortlin.instituthijauindonesia.or.id',
             'dti.instituthijauindonesia.or.id',
             'localhost',
