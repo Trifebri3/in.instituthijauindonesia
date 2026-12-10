@@ -27,7 +27,7 @@ class SsoProviderController extends Controller
         $user = Auth::user();
         $mode = $this->domainService->resolveActiveMode($user, $request->session()->get('portal_mode'));
 
-        if (in_array($app->slug, ['dti', 'website-ihi', 'profil-ihi'], true) && (!$user || strtolower($user->email) !== 'dti@instituthijauindonesia.or.id')) {
+        if ($app->slug === 'dti' && (!$user || strtolower($user->email) !== 'dti@instituthijauindonesia.or.id')) {
             if (!$user) {
                 return redirect()->route('login', ['intended' => $slug]);
             }
@@ -40,6 +40,13 @@ class SsoProviderController extends Controller
                     ->with('error', 'Aplikasi internal memerlukan login akun @instituthijauindonesia.or.id.');
             }
             abort(403, 'Aplikasi ini hanya tersedia untuk civitas internal Institut Hijau Indonesia.');
+        }
+
+        if (!$app->isAccessibleBy($user, $mode)) {
+            if (!$user) {
+                return redirect()->route('login', ['intended' => $slug]);
+            }
+            abort(403, 'Role akun Anda belum memiliki izin untuk mengakses aplikasi ini.');
         }
 
         if ($app->sso_enabled && $app->sso_callback_url && $user) {

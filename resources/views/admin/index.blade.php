@@ -126,6 +126,13 @@
                                         <label class="flex items-center gap-1"><input type="checkbox" name="sso_enabled" value="1" @checked($app->sso_enabled)> SSO</label>
                                         <label class="flex items-center gap-1"><input type="checkbox" name="is_featured" value="1" @checked($app->is_featured)> Featured</label>
                                         <label class="flex items-center gap-1"><input type="checkbox" name="is_active" value="1" @checked($app->is_active)> Aktif</label>
+                                        <div class="pt-1 border-t border-slate-100 space-y-0.5 text-[10px]">
+                                            <div class="font-bold text-slate-500">Role Akses:</div>
+                                            @php $roles = $app->allowed_roles ?? []; @endphp
+                                            <label class="flex items-center gap-1"><input type="checkbox" name="allowed_roles[]" value="super_admin" @checked(in_array('super_admin', $roles, true))> Super Admin</label>
+                                            <label class="flex items-center gap-1"><input type="checkbox" name="allowed_roles[]" value="internal_admin" @checked(in_array('internal_admin', $roles, true))> Admin Program</label>
+                                            <label class="flex items-center gap-1"><input type="checkbox" name="allowed_roles[]" value="internal_staff" @checked(in_array('internal_staff', $roles, true))> Staff</label>
+                                        </div>
                                     </td>
                                     <td class="py-2.5 text-right space-x-1">
                                         <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">Simpan</button>

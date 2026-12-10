@@ -165,6 +165,24 @@ class InPortalSsoTest extends TestCase
 
         $this->actingAs($dti)->get('/')->assertStatus(200)->assertSee('DTI Support')->assertSee('Login Web Utama Public IHI')->assertSee('Login Web Profil Program IHI');
         $this->actingAs($dti)->get('/sso/launch/dti')->assertStatus(302);
+        $this->actingAs($dti)->get('/sso/launch/website-ihi')->assertStatus(302);
+        $this->actingAs($dti)->get('/sso/launch/profil-ihi')->assertStatus(302);
+
+        // Super Admin di IN dapat mengatur role (misal Admin Program / internal_admin) untuk mengakses website-ihi & profil-ihi
+        $admin = User::where('email', 'admin@instituthijauindonesia.or.id')->firstOrFail();
+        $websiteApp = \App\Models\PortalApplication::where('slug', 'website-ihi')->firstOrFail();
+        $this->actingAs($admin)->put("/admin/applications/{$websiteApp->id}", [
+            'name' => $websiteApp->name,
+            'category_id' => $websiteApp->category_id,
+            'url' => $websiteApp->url,
+            'sso_callback_url' => $websiteApp->sso_callback_url,
+            'visibility' => 'internal_only',
+            'sso_enabled' => 1,
+            'is_active' => 1,
+            'allowed_roles' => ['super_admin', 'internal_staff'],
+        ])->assertRedirect();
+
+        $this->actingAs($staff)->get('/sso/launch/website-ihi')->assertStatus(302);
     }
 
     public function test_admin_portal_access_control(): void

@@ -65,8 +65,8 @@ class PortalApplication extends Model
             return false;
         }
 
-        // DTI Portal, Web Utama, & Web Profil hanya muncul & dapat diakses oleh akun dti@instituthijauindonesia.or.id
-        if (in_array($this->slug, ['dti', 'website-ihi', 'profil-ihi'], true)) {
+        // DTI Support Portal hanya muncul & dapat diakses oleh akun dti@instituthijauindonesia.or.id
+        if ($this->slug === 'dti') {
             return $user !== null && strtolower($user->email) === 'dti@instituthijauindonesia.or.id';
         }
 
@@ -78,7 +78,15 @@ class PortalApplication extends Model
             return false;
         }
 
-        if (!empty($this->allowed_roles) && $user) {
+        // Akun dti@instituthijauindonesia.or.id selalu memiliki akses penuh ke aplikasi internal (termasuk website-ihi & profil-ihi)
+        if ($user && strtolower($user->email) === 'dti@instituthijauindonesia.or.id') {
+            return true;
+        }
+
+        if (!empty($this->allowed_roles)) {
+            if (!$user) {
+                return false;
+            }
             return in_array($user->role, $this->allowed_roles, true) || $user->isSuperAdmin();
         }
 

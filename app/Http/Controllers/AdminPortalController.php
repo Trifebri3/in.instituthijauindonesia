@@ -76,11 +76,14 @@ class AdminPortalController extends Controller
             'sso_callback_url' => ['nullable', 'url'],
             'visibility' => ['required', 'in:internal_only,public_only,both'],
             'sort_order' => ['nullable', 'integer'],
+            'allowed_roles' => ['nullable', 'array'],
+            'allowed_roles.*' => ['in:super_admin,internal_admin,internal_staff,public_user'],
         ]);
 
         $data['sso_enabled'] = $request->boolean('sso_enabled');
         $data['is_featured'] = $request->boolean('is_featured');
         $data['is_active'] = $request->boolean('is_active');
+        $data['allowed_roles'] = $request->input('allowed_roles', []);
 
         $application->update($data);
 
