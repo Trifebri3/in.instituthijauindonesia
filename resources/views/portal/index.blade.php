@@ -1,6 +1,101 @@
 @extends('layouts.app')
 
-@section('title', $portalName . ' — Smart Digital Access Portal')
+@section('title', 'IN — Institut Hijau Indonesia | Portal Satu Pintu Layanan & Aplikasi')
+@section('meta_description', 'Portal satu pintu resmi Institut Hijau Indonesia (in.instituthijauindonesia.or.id) untuk mengakses E-Learning IHI, Portal Program, Green Forum, Portal Alumni, CARE Institute, dan layanan digital terpadu.')
+@section('canonical', rtrim(config('app.url', 'https://in.instituthijauindonesia.or.id'), '/') . '/')
+
+@push('seo')
+@php
+    $baseUrl = rtrim(config('app.url', 'https://in.instituthijauindonesia.or.id'), '/');
+    $publicAppItems = $applications->whereIn('visibility', ['public_only', 'both'])->values()->map(function ($app, $idx) {
+        return [
+            '@type' => 'ListItem',
+            'position' => $idx + 1,
+            'name' => $app->name,
+            'description' => $app->tagline ?: $app->description,
+            'url' => $app->url,
+        ];
+    })->all();
+
+    $jsonLdGraph = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => $baseUrl . '/#organization',
+                'name' => 'Institut Hijau Indonesia',
+                'alternateName' => ['IHI', 'IN Institut Hijau Indonesia'],
+                'url' => 'https://instituthijauindonesia.or.id',
+                'logo' => asset('logo/logoin.PNG'),
+                'address' => [
+                    '@type' => 'PostalAddress',
+                    'streetAddress' => 'Jalan Palapa XVII Nomor 3',
+                    'addressLocality' => 'Jakarta Selatan',
+                    'addressRegion' => 'DKI Jakarta',
+                    'addressCountry' => 'ID',
+                ],
+                'sameAs' => [
+                    'https://instituthijauindonesia.or.id',
+                    'https://program.instituthijauindonesia.or.id',
+                    'https://e-learning.instituthijauindonesia.or.id',
+                    'https://forum.instituthijauindonesia.or.id',
+                    'https://alumni.instituthijauindonesia.or.id',
+                    'https://care.instituthijauindonesia.or.id',
+                    'https://dti.instituthijauindonesia.or.id',
+                ],
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => $baseUrl . '/#website',
+                'name' => 'IN — Institut Hijau Indonesia (Portal Satu Pintu)',
+                'url' => $baseUrl . '/',
+                'inLanguage' => 'id-ID',
+                'publisher' => ['@id' => $baseUrl . '/#organization'],
+                'potentialAction' => [
+                    '@type' => 'SearchAction',
+                    'target' => $baseUrl . '/?q={search_term_string}',
+                    'query-input' => 'required name=search_term_string',
+                ],
+            ],
+            [
+                '@type' => 'ItemList',
+                'name' => 'Direktori Aplikasi & Layanan Digital Institut Hijau Indonesia',
+                'itemListElement' => $publicAppItems,
+            ],
+            [
+                '@type' => 'FAQPage',
+                'mainEntity' => [
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Apa itu IN — Institut Hijau Indonesia (in.instituthijauindonesia.or.id)?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'IN adalah gerbang digital satu pintu (Smart Digital Access Portal) Institut Hijau Indonesia untuk mengakses seluruh aplikasi dan layanan seperti E-Learning IHI, Portal Program, Green Forum, Portal Alumni, CARE Institute, serta layanan internal civitas.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Aplikasi apa saja yang tersedia di Portal Satu Pintu IHI?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Pengguna dapat mengakses E-Learning IHI (LMS), Portal Program IHI, Green Forum IHI, Portal Alumni IHI, CARE Institute, serta layanan bantuan WhatsApp dan Pusat Panduan DTI.',
+                        ],
+                    ],
+                    [
+                        '@type' => 'Question',
+                        'name' => 'Bagaimana cara masuk ke aplikasi Institut Hijau Indonesia?',
+                        'acceptedAnswer' => [
+                            '@type' => 'Answer',
+                            'text' => 'Buka in.instituthijauindonesia.or.id, pilih aplikasi yang diinginkan, atau masuk menggunakan Google Sign-In / akun Portal Program (program.instituthijauindonesia.or.id) untuk akses terintegrasi.',
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($jsonLdGraph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
 @php

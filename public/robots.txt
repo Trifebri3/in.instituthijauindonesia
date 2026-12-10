@@ -1,2 +1,9 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /sso/
+Disallow: /auth/
+Disallow: /mode/
+Disallow: /login
+
+Sitemap: https://in.instituthijauindonesia.or.id/sitemap.xml

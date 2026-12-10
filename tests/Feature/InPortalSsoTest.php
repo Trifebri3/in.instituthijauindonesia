@@ -175,4 +175,22 @@ class InPortalSsoTest extends TestCase
         $this->actingAs($admin)->get('/admin')->assertStatus(200);
         $this->actingAs($publicUser)->get('/admin')->assertStatus(403);
     }
+
+    public function test_seo_geo_sitemap_and_llms_endpoints(): void
+    {
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('application/ld+json', false)
+            ->assertSee('geo.region', false)
+            ->assertSee('Portal Satu Pintu', false);
+
+        $this->get('/sitemap.xml')
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('<urlset', false);
+
+        $this->get('/llms.txt')
+            ->assertStatus(200)
+            ->assertSee('IN — Institut Hijau Indonesia');
+    }
 }

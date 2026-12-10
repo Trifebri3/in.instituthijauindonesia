@@ -3,12 +3,15 @@
 use App\Http\Controllers\AdminPortalController;
 use App\Http\Controllers\Auth\PortalAuthController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\SeoController;
 use App\Http\Controllers\SsoProviderController;
 use App\Http\Middleware\EnsureSuperAdmin;
 use Illuminate\Support\Facades\Route;
 
 // Smart Digital Access Portal Home (Internal & Public Mode)
 Route::get('/', [PortalController::class, 'index'])->name('portal.home');
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
 
 // Authentication & Smart Domain Detection
 Route::get('/login', [PortalAuthController::class, 'showLogin'])->name('login');
