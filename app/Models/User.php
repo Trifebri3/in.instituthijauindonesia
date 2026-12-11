@@ -20,6 +20,8 @@ use Illuminate\Notifications\Notifiable;
     'is_provisioned',
     'is_blocked',
     'role',
+    'managed_program_id',
+    'managed_program_name',
     'preferred_mode',
     'last_login_at',
     'email_verified_at',

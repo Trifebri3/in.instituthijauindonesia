@@ -10,14 +10,18 @@ use App\Models\PortalSetting;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 class AdminPortalController extends Controller
 {
     public function index()
     {
+        $profilPrograms = $this->fetchProfilPrograms();
+
         return view('admin.index', [
             'users' => User::orderByDesc('is_internal')->orderBy('name')->get(),
+            'profilPrograms' => $profilPrograms,
             'applications' => PortalApplication::with('category')->orderBy('sort_order')->get(),
             'categories' => PortalCategory::orderBy('sort_order')->get(),
             'announcements' => PortalAnnouncement::latest()->get(),
@@ -118,16 +122,50 @@ class AdminPortalController extends Controller
     {
         $data = $request->validate([
             'role' => ['required', 'in:super_admin,internal_admin,internal_staff,public_user'],
+            'managed_program_id' => ['nullable', 'integer', 'min:1'],
+            'managed_program_name' => ['nullable', 'string', 'max:150'],
         ]);
+
+        $programId = $data['managed_program_id'] ?? null;
+        $programName = $data['managed_program_name'] ?? null;
+        if ($programId && !$programName) {
+            $found = collect($this->fetchProfilPrograms())->firstWhere('id', (int) $programId);
+            $programName = $found['name'] ?? ('Program #' . $programId);
+        } elseif (!$programId) {
+            $programName = null;
+        }
 
         $user->update([
             'role' => $data['role'],
+            'managed_program_id' => $programId,
+            'managed_program_name' => $programName,
             'is_internal' => $request->boolean('is_internal'),
             'is_provisioned' => $request->boolean('is_provisioned'),
             'is_blocked' => $request->boolean('is_blocked'),
         ]);
 
         return back()->with('success', "Hak akses {$user->name} diperbarui.");
+    }
+
+    private function fetchProfilPrograms(): array
+    {
+        try {
+            $resp = Http::when(app()->isLocal(), fn ($http) => $http->withoutVerifying())
+                ->timeout(3)
+                ->withHeaders([
+                    'Accept' => 'application/json',
+                    'X-IN-API-KEY' => (string) config('services.in_portal.api_key', ''),
+                ])
+                ->get('https://profil.instituthijauindonesia.or.id/api/programs-list');
+
+            if ($resp->successful()) {
+                return $resp->json('programs') ?? [];
+            }
+        } catch (\Throwable) {
+            // Abaikan jika server profil belum terhubung
+        }
+
+        return [];
     }
 
     public function storeAnnouncement(Request $request)

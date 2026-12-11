@@ -160,6 +160,7 @@
                             <th class="py-2 pr-3">Pengguna</th>
                             <th class="py-2 pr-3">Domain</th>
                             <th class="py-2 pr-3">Role</th>
+                            <th class="py-2 pr-3">Program (Web Profil)</th>
                             <th class="py-2 pr-3">Status Provisioning</th>
                             <th class="py-2 text-right">Simpan</th>
                         </tr>
@@ -182,6 +183,21 @@
                                             <option value="internal_staff" @selected($u->role === 'internal_staff')>Internal Staff</option>
                                             <option value="public_user" @selected($u->role === 'public_user')>Public User</option>
                                         </select>
+                                    </td>
+                                    <td class="py-2.5 pr-3">
+                                        @if(!empty($profilPrograms))
+                                            <select name="managed_program_id" class="rounded-lg border border-slate-200 px-2 py-1 text-xs max-w-[180px]">
+                                                <option value="">-- Semua / Tidak Terikat --</option>
+                                                @foreach($profilPrograms as $prog)
+                                                    <option value="{{ $prog['id'] }}" @selected((int) $u->managed_program_id === (int) $prog['id'])>{{ $prog['name'] }}</option>
+                                                @endforeach
+                                            </select>
+                                        @else
+                                            <input type="number" name="managed_program_id" value="{{ $u->managed_program_id }}" placeholder="ID Program" class="rounded-lg border border-slate-200 px-2 py-1 text-xs w-24">
+                                            @if($u->managed_program_name)
+                                                <div class="text-[10px] text-emerald-700 font-semibold mt-0.5">{{ $u->managed_program_name }}</div>
+                                            @endif
+                                        @endif
                                     </td>
                                     <td class="py-2.5 pr-3 space-x-3">
                                         <label class="inline-flex items-center gap-1"><input type="checkbox" name="is_internal" value="1" @checked($u->is_internal)> Internal</label>

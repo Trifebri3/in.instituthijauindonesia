@@ -208,6 +208,8 @@ class SsoProviderController extends Controller
             'avatar_url' => $user->avatar_url,
             'role' => $mappedRole,
             'portal_role' => $user->role,
+            'managed_program_id' => $user->managed_program_id,
+            'managed_program_name' => $user->managed_program_name,
             'roles' => [$user->portal_role_label],
             'domain' => $user->domain,
             'is_internal' => $user->is_internal,
